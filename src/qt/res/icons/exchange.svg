@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32" height="32" viewBox="0 0 32 32"
+     xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .stroke { stroke:#fbbf24; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+    </style>
+  </defs>
+
+  
+  <polyline class="stroke" points="8,10 22,10 18,6" />
+  <polyline class="stroke" points="22,10 18,14" />
+
+  
+  <polyline class="stroke" points="24,22 10,22 14,18" />
+  <polyline class="stroke" points="10,22 14,26" />
+</svg>

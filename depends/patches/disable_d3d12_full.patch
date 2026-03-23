@@ -1,0 +1,46 @@
+--- a/qtbase/src/gui/CMakeLists.txt
++++ b/qtbase/src/gui/CMakeLists.txt
+@@ -91,6 +91,12 @@ if(QT_FEATURE_direct3d11)
+     list(APPEND qrhi_platforms d3d11)
+ endif()
+
++# === GATEVIA: Disable D3D12 entirely on MinGW ===
++if(MINGW)
++    message(STATUS "GATEVIA: Disabling D3D12 backend for MinGW build")
++    set(QT_FEATURE_direct3d12 OFF CACHE BOOL "Disable D3D12" FORCE)
++endif()
++
+@@ -350,7 +356,13 @@ set(qrhi_sources
+     rhi/qrhid3d11.cpp
+     rhi/qrhimetal.mm
+     rhi/qrhivulkan.cpp
+-    rhi/qrhid3d12.cpp
++    # === GATEVIA: remove D3D12 backend ===
++)
++
++if(NOT MINGW)
++    list(APPEND qrhi_sources
++        rhi/qrhid3d12.cpp
++    )
+ endif()
+
+--- a/qtbase/src/gui/rhi/qrhi.cpp
++++ b/qtbase/src/gui/rhi/qrhi.cpp
+@@ -34,10 +34,19 @@
+ #endif
+
+ #ifdef Q_OS_WIN
+-#include "qrhid3d11_p.h"
+-#include "qrhid3d12_p.h"
++#include "qrhid3d11_p.h"
++
++// === GATEVIA PATCH: disable D3D12 backend for MinGW ===
++// qrhid3d12_p.h wymaga d3d12sdklayers.h (Windows SDK),
++// którego brak w standardowym Mingw-w64 toolchainie.
++#if defined(Q_CC_MSVC)
++#  if QT_CONFIG(direct3d12)
++#    include "qrhid3d12_p.h"
++#  endif
++#endif
++
+ #endif

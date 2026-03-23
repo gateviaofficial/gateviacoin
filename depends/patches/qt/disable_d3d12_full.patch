@@ -1,0 +1,28 @@
+--- a/qtbase/src/gui/rhi/qrhi.cpp
++++ b/qtbase/src/gui/rhi/qrhi.cpp
+@@ -9,14 +9,27 @@
+ #include "qrhi_p.h"
+ #include <qmath.h>
+ #include <QLoggingCategory>
+
+ #include "qrhinull_p.h"
+ #ifndef QT_NO_OPENGL
+ #include "qrhigles2_p.h"
+ #endif
+ #if QT_CONFIG(vulkan)
+ #include "qrhivulkan_p.h"
+ #endif
+-#ifdef Q_OS_WIN
+-#include "qrhid3d11_p.h"
+-#include "qrhid3d12_p.h"
+-#endif
++#ifdef Q_OS_WIN
++#include "qrhid3d11_p.h"
++
++// GATEVIA: disable D3D12 backend on MinGW (no d3d12sdklayers.h in MinGW-w64)
++#if defined(Q_CC_MSVC)
++#  if QT_CONFIG(direct3d12)
++#    include "qrhid3d12_p.h"
++#endif
++#endif
++#endif

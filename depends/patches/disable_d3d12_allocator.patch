@@ -1,0 +1,17 @@
+diff --git a/qtbase/src/gui/CMakeLists.txt b/qtbase/src/gui/CMakeLists.txt
+index 8a5fb27..ce22e11 100644
+--- a/qtbase/src/gui/CMakeLists.txt
++++ b/qtbase/src/gui/CMakeLists.txt
+@@ -287,7 +287,12 @@ set(Gui_SOURCES
+     painting/qtexturefilereader.cpp
+     painting/qtexturefiledata.cpp
+
+-    3rdparty/D3D12MemoryAllocator/D3D12MemAlloc.cpp
++    # Disable D3D12 allocator on MinGW
++)
++
++if(NOT MINGW)
++    list(APPEND Gui_SOURCES
++        3rdparty/D3D12MemoryAllocator/D3D12MemAlloc.cpp
++    )
+ endif()

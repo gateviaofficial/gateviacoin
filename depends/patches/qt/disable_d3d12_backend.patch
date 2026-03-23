@@ -1,0 +1,40 @@
+diff --git a/qtbase/src/gui/CMakeLists.txt b/qtbase/src/gui/CMakeLists.txt
+index 8a5fb27..c9a7ac3 100644
+--- a/qtbase/src/gui/CMakeLists.txt
++++ b/qtbase/src/gui/CMakeLists.txt
+@@ -350,7 +350,11 @@ set(qrhi_sources
+     rhi/qrhid3d11.cpp
+     rhi/qrhimetal.mm
+     rhi/qrhivulkan.cpp
+-    rhi/qrhid3d12.cpp
++    # === GATEVIA PATCH: Disable D3D12 backend for MinGW ===
++    # Qt na MinGW wymaga nagłówków DX12, których nie ma w toolchainie Ubuntu.
++    # Portfel GateviaCoin i tak nie korzysta z D3D12, więc backend wyłączamy.
++    # rhi/qrhid3d12.cpp
++
+ )
+ 
+diff --git a/qtbase/src/gui/rhi/qrhi.cpp b/qtbase/src/gui/rhi/qrhi.cpp
+index 1111111..2222222 100644
+--- a/qtbase/src/gui/rhi/qrhi.cpp
++++ b/qtbase/src/gui/rhi/qrhi.cpp
+@@ -19,9 +19,13 @@
+ #ifndef QT_NO_OPENGL
+ #include "qrhigles2_p.h"
+ #endif
+-#if QT_CONFIG(vulkan)
++#if QT_CONFIG(vulkan)
+ #include "qrhivulkan_p.h"
+ #endif
+-#ifdef Q_OS_WIN
+-#include "qrhid3d11_p.h"
+-#include "qrhid3d12_p.h"
+-#endif
++#ifdef Q_OS_WIN
++#include "qrhid3d11_p.h"
++// === GATEVIA PATCH: disable D3D12 backend for MinGW ===
++// qrhid3d12_p.h wciąga d3d12sdklayers.h z Windows SDK, którego nie ma
++// w standardowym MinGW cross-toolchainie na Ubuntu.
++// #include "qrhid3d12_p.h"
++#endif
+
